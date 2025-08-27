@@ -5,16 +5,15 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
-	"time"
 )
 
 type Movie struct {
-	ID          int       `json:"id"`
-	Title       string    `json:"title"`
-	ReleaseDate time.Time `json:"release_date"`
-	Overview    string    `json:"overview"`
-	PosterPath  string    `json:"poster_path"`
-	GenreIds    []int64   `json:"genre_ids"`
+	ID          int     `json:"id"`
+	Title       string  `json:"title"`
+	ReleaseDate string  `json:"release_date"`
+	Overview    string  `json:"overview"`
+	PosterPath  string  `json:"poster_url"`
+	GenreIds    []int64 `json:"genre_ids"`
 }
 
 type PostgresMovieStore struct {
@@ -35,10 +34,11 @@ type MovieStore interface {
 func (pg *PostgresMovieStore) CreateMovie(movie *Movie) error {
 
 	query := `
-	INSERT INTO movies (id, title, release_date, overview, poster_path, genre_ids)
+	INSERT INTO movies (id, title, release_date, overview, poster_url, genre_ids)
 	VALUES ($1, $2, $3, $4, $5, $6)
 	RETURNING id
 	`
+	fmt.Println("date encoded:", movie.ReleaseDate)
 	err := pg.db.QueryRow(query, movie.ID, movie.Title, movie.ReleaseDate, movie.Overview, movie.PosterPath, movie.GenreIds).Scan(&movie.ID)
 
 	if err != nil {
@@ -49,7 +49,7 @@ func (pg *PostgresMovieStore) CreateMovie(movie *Movie) error {
 
 func (pg *PostgresMovieStore) GetMovieById(id int64) (*Movie, error) {
 	query := `
-	SELECT id, title, release_date, overview, poster_path, genre_ids
+	SELECT id, title, release_date, overview, poster_url, genre_ids
 	FROM movies
 	WHERE id = $1
 	`
@@ -78,7 +78,7 @@ func (pg *PostgresMovieStore) GetMovieById(id int64) (*Movie, error) {
 func (pg *PostgresMovieStore) UpdateMovie(movie *Movie) error {
 	query := `
 	UPDATE movies
-	SET title = $1, release_date = $2, overview = $3, poster_path = $4, genre_ids = $5
+	SET title = $1, release_date = $2, overview = $3, poster_url = $4, genre_ids = $5
 	WHERE id = $6
 	`
 	fmt.Printf("genreIds decoded: %v\n", movie.GenreIds)

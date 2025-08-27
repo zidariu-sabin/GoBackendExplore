@@ -21,6 +21,10 @@ func main() {
 	defer app.DB.Close()
 
 	app.Logger.Printf("App is successfully running \n")
+	// store := store.NewPostgresSeedStore(app.DB)
+
+	// store.PullGenres()
+	// store.PullMovies()
 
 	router := routes.SetupRoutes(app)
 
@@ -42,5 +46,5 @@ func main() {
 		server.ErrorLog.Fatal()
 		app.Logger.Fatal()
 	}
-	// store := store.NewPostgresSeedStore(app.DB)
+
 }

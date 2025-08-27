@@ -42,6 +42,11 @@ func NewPostgresSeedStore(db *sql.DB) *PostgresStore {
 	return &PostgresStore{db: db}
 }
 
+type SeedStore interface {
+	PullGenres()
+	PullMovies()
+}
+
 type BodyGenre struct {
 	Genres []Genre `json:"genres"`
 }
@@ -123,10 +128,10 @@ func (pg *PostgresStore) PullMovies() {
 	for _, row := range body.Results {
 		vals = append(vals, row.ID, row.Title, row.ReleaseDate, row.Overview, row.PosterPath, row.GenreIds)
 	}
-	// fmt.Println(vals)
+	fmt.Println(vals)
 	// sqlStr = setupBindVars(sqlStr, "(?, ?)", len(body.Genres))
 	sqlStr := fmt.Sprintf(
-		"INSERT INTO movies(id, title, release_date, overview, poster_path, genre_ids) VALUES %s",
+		"INSERT INTO movies(id, title, release_date, overview, poster_url, genre_ids) VALUES %s",
 		buildPostgresInsertPlaceholders(len(body.Results), 6),
 	)
 

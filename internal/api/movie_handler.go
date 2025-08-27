@@ -9,16 +9,15 @@ import (
 	"errors"
 	"log"
 	"net/http"
-	"time"
 )
 
 type MovieRequest struct {
-	ID          *int       `json:"id"`
-	Title       *string    `json:"title"`
-	ReleaseDate *time.Time `json:"release_date"`
-	Overview    *string    `json:"overview"`
-	PosterPath  *string    `json:"poster_path"`
-	GenreIds    []int64    `json:"genre_ids"`
+	ID          *int    `json:"id"`
+	Title       *string `json:"title"`
+	ReleaseDate *string `json:"release_date"`
+	Overview    *string `json:"overview"`
+	PosterPath  *string `json:"poster_path"`
+	GenreIds    []int64 `json:"genre_ids"`
 }
 
 type MovieHandler struct {
@@ -98,9 +97,11 @@ func (h *MovieHandler) HandleUpdateMovie(w http.ResponseWriter, r *http.Request)
 	if errors.Is(err, sql.ErrNoRows) {
 		h.logger.Printf("WARN: movie to update not found: %v", err)
 		utils.WriteJson(w, http.StatusNotFound, httpErrors.ERROR_STATUS_NOT_FOUND)
-	} else {
+		return
+	} else if err != nil {
 		h.logger.Printf("ERROR: updatingMovieGettingById: %v", err)
 		utils.WriteJson(w, http.StatusInternalServerError, httpErrors.ERROR_STATUS_INTERNAL_SERVER_ERROR)
+		return
 	}
 
 	var moviePayload MovieRequest
