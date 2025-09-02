@@ -55,7 +55,7 @@ func (pg *PostgresMovieStore) GetMovieById(id int64) (*Movie, error) {
 	`
 
 	movie := &Movie{}
-	var genreIds string
+	var genreIds *string
 
 	err := pg.db.QueryRow(query, id).Scan(&movie.ID, &movie.Title, &movie.ReleaseDate, &movie.Overview, &movie.PosterPath, &genreIds)
 
@@ -63,13 +63,15 @@ func (pg *PostgresMovieStore) GetMovieById(id int64) (*Movie, error) {
 		return nil, err
 	}
 
-	genreIds = strings.Trim(genreIds, "{}")
-	for _, id := range strings.Split(genreIds, ",") {
-		parsedId, err := strconv.ParseInt(id, 10, 64)
-		if err != nil {
-			return nil, err
+	if genreIds != nil {
+		*genreIds = strings.Trim(*genreIds, "{}")
+		for _, id := range strings.Split(*genreIds, ",") {
+			parsedId, err := strconv.ParseInt(id, 10, 64)
+			if err != nil {
+				return nil, err
+			}
+			movie.GenreIds = append(movie.GenreIds, parsedId)
 		}
-		movie.GenreIds = append(movie.GenreIds, parsedId)
 	}
 
 	return movie, nil
@@ -81,7 +83,6 @@ func (pg *PostgresMovieStore) UpdateMovie(movie *Movie) error {
 	SET title = $1, release_date = $2, overview = $3, poster_url = $4, genre_ids = $5
 	WHERE id = $6
 	`
-	fmt.Printf("genreIds decoded: %v\n", movie.GenreIds)
 	result, err := pg.db.Exec(query, movie.Title, movie.ReleaseDate, movie.Overview, movie.PosterPath, movie.GenreIds, movie.ID)
 
 	if err != nil {
