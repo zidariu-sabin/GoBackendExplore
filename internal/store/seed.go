@@ -8,7 +8,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"strconv"
 	"strings"
+
+	"golang.org/x/tools/container/intsets"
 )
 
 // passed (?,?) for as many pairs of data for columns as necessary
@@ -31,6 +34,15 @@ func buildPostgresInsertPlaceholders(rowCount, colCount int) string {
 		placeholders[i] = fmt.Sprintf("(%s)", strings.Join(row, ", "))
 	}
 	return strings.Join(placeholders, ", ")
+}
+
+func buildPathParams(ids []int) string {
+//genres=28%20AND%%2012%20AND%2016
+	var str string
+	for i := 0; i < len(ids) ; i++ {
+		str+= fmt.Sprintf(strconv.Itoa(ids[i]),"20%AND")
+	}
+	return str
 }
 
 // Store used for postgres database operations
