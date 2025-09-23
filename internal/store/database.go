@@ -15,14 +15,14 @@ import (
 )
 
 func Open() (*sql.DB, error) {
-	db, err := sql.Open("pgx", utils.DATABASE_PGS_CONN_STRING)
+	db, err := sql.Open("pgx", utils.TEST_DATABASE_PGS_CONN_STRING)
 	if err != nil {
 		//format specifier that wraps error
 		return nil, fmt.Errorf("db: open %w", err)
 	}
 
 	loggerAdapter := zerologadapter.New(zerolog.New(os.Stdout))
-	db = sqldblogger.OpenDriver(utils.DATABASE_PGS_CONN_STRING, db.Driver(), loggerAdapter /*, using_default_options*/)
+	db = sqldblogger.OpenDriver(utils.TEST_DATABASE_PGS_CONN_STRING, db.Driver(), loggerAdapter /*, using_default_options*/)
 	db.Ping()
 
 	fmt.Println("Connected to Database... ")

@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"os/exec"
 	"strings"
 )
 
@@ -101,7 +102,7 @@ func (pg *PostgresStore) PullGenres() {
 }
 
 func (pg *PostgresStore) PullMovies() {
-
+	//should be updated to pull movies based on pulled genre ids
 	url := "https://api.themoviedb.org/3/discover/movie?include_adult=false&include_video=false&language=en-US&page=1&sort_by=popularity.desc&with_genres=28%20AND%%2012%20AND%2016"
 	req, _ := http.NewRequest("GET", url, nil)
 
@@ -142,4 +143,31 @@ func (pg *PostgresStore) PullMovies() {
 		fmt.Println(err)
 		return
 	}
+}
+
+func (pg *PostgresStore) PullMoviePosters() {
+	//pulls movie posters from tmdb and saves them to the public/images folder
+	//get movie poster path from db, create shell script to download images through curl
+	//after this is done, i will have to decide if posters shoould be fetched with the movies or separate
+	// and add the fetching to the handler methods
+	imagePath := "public/images"
+	query := `
+	SELECT poster_url
+	FROM movies
+	WHERE poster_url IS NOT NULL
+	`
+	var poster_urls *string
+
+	err := pg.db.QueryRow(query).Scan(&poster_urls)
+
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+
+	if len(*poster_urls) > 0 {
+
+		cmd := exec.Command("curl", "-fsSL", "-o", imagePath, *poster_urls)
+	}
+
 }
